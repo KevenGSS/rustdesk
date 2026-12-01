@@ -74,8 +74,17 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
   Widget build(BuildContext context) {
     final homeWidget = Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
-      body: const DesktopHomePage(
-        key: ValueKey(kTabLabelHomePage),
+      body: Column(
+        children: [
+          DesktopTabBar(
+            controller: tabController,
+          ),
+          const Expanded(
+            child: DesktopHomePage(
+              key: ValueKey(kTabLabelHomePage),
+            ),
+          ),
+        ],
       ),
     );
     return isMacOS || kUseCompatibleUiMode

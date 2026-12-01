@@ -1,10 +1,5 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:convert';
-import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
-import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
-import 'package:flutter_hbb/models/platform_model.dart';
-import 'package:flutter_hbb/models/server_model.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +8,7 @@ import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
-import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
+import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/utils/multi_window_manager.dart';
@@ -59,11 +54,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget build(BuildContext context) {
     super.build(context);
     return _buildBlock(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          buildLeftPane(context),
-        ],
+      child: Center(
+        child: buildLeftPane(context),
       ),
     );
   }
@@ -81,7 +73,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isIncomingOnly = bind.isIncomingOnly();
     final isOutgoingOnly = bind.isOutgoingOnly();
 
-    // Exibe logo (Plannix), ID e Senha de uso único; oculta atualizações e demais painéis.
+    // Exibe logo (Plannix), ID, Senha de uso único e dica de cópia; oculta atualizações e demais painéis.
     final children = <Widget>[
       if (!isOutgoingOnly) buildPresetPasswordWarning(),
       Padding(
@@ -93,6 +85,35 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       ),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
+      if (!isOutgoingOnly)
+        Container(
+          margin: const EdgeInsets.only(left: 20, right: 16, top: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: MyTheme.accent.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: MyTheme.accent.withOpacity(0.35)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.touch_app, size: 16, color: MyTheme.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Dê dois cliques no ID ou na senha para copiar.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.color
+                        ?.withOpacity(0.85),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
     ];
 
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
@@ -113,6 +134,37 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   ),
                 ),
                 const Expanded(child: SizedBox()),
+                Obx(() {
+                  final stopped = svcStopped.value;
+                  final statusColor =
+                      stopped ? Colors.redAccent : Colors.greenAccent;
+                  final statusText =
+                      stopped ? translate('Stopped') : translate('Ready');
+                  return Padding(
+                    padding:
+                        const EdgeInsets.only(left: 20, right: 16, bottom: 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: statusColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          statusText,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: textColor?.withOpacity(0.75),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
               ],
             ),
             if (isOutgoingOnly)
