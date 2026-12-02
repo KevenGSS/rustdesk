@@ -76,8 +76,43 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
       backgroundColor: Theme.of(context).colorScheme.background,
       body: Column(
         children: [
-          DesktopTabBar(
-            controller: tabController,
+          Container(
+            height: 32,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            color: Theme.of(context).colorScheme.surface,
+            child: Row(
+              children: [
+                Expanded(
+                  child: DragToMoveArea(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Plannix',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).textTheme.bodyMedium?.color,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                InkWell(
+                  onTap: () => windowManager.minimize(),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Icon(Icons.minimize, size: 14),
+                  ),
+                ),
+                InkWell(
+                  onTap: () => windowManager.close(),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Icon(Icons.close, size: 14),
+                  ),
+                ),
+              ],
+            ),
           ),
           const Expanded(
             child: DesktopHomePage(
