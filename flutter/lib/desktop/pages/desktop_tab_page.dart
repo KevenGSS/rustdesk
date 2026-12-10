@@ -105,7 +105,10 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
                   ),
                 ),
                 InkWell(
-                  onTap: () => windowManager.close(),
+                  onTap: () async {
+                    await windowManager.setPreventClose(false);
+                    await windowManager.close();
+                  },
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     child: Icon(Icons.close, size: 14),
